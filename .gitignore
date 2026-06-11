@@ -1,3 +1,19 @@
-.venv/
-sessions/
+ # Chaves e Senhas
 .env
+
+# Sessão do WhatsApp
+.waha/
+
+# Ambientes Virtuais
+.venv/
+venv/
+env/
+
+# Arquivos do Python e Cache
+__pycache__/
+*.pyc
+
+# Banco de dados local e Pedidos gerados
+data/
+*.db
+*.sqlite3

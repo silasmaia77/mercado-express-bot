@@ -6,13 +6,14 @@ services:
     container_name: waha_mercado
     restart: always
     environment:
-      - WHATSAPP_DEFAULT_ENGINE=WEBJS
+      - WHATSAPP_DEFAULT_ENGINE=NOWEB
       - WHATSAPP_SWAGGER_USERNAME=${WAHA_SWAGGER_USERNAME}
       - WHATSAPP_SWAGGER_PASSWORD=${WAHA_SWAGGER_PASSWORD}
       - WAHA_API_KEY=${WAHA_API_KEY}
 
       - WHATSAPP_HOOK_URL=http://api:5000/webhook
       - WHATSAPP_HOOK_EVENTS=message,state.change
+      # CORREÇÃO AQUI: Trocado o "=" por ":" logo após o X-Webhook-Token
       - WHATSAPP_HOOK_CUSTOM_HEADERS=X-Webhook-Token:${WEBHOOK_TOKEN}
 
       - WHATSAPP_HOOK_RETRIES_POLICY=linear
@@ -48,8 +49,9 @@ services:
     ports:
       - "127.0.0.1:5100:5000"
     volumes:
+      - .:/app
       - ./data:/app/data
-    command: ["gunicorn", "-w", "2", "-b", "0.0.0.0:5000", "webhook:app", "--timeout", "120"]
+    command: ["gunicorn", "-w", "2", "-b", "0.0.0.0:5000", "--access-logfile", "-", "--error-logfile", "-", "webhook:app", "--timeout", "120"]
     networks: [mercado_net]
 
   worker:
@@ -63,6 +65,7 @@ services:
       - SQLITE_PATH=/app/data/mercado.db
     depends_on: [waha, redis, api]
     volumes:
+      - .:/app
       - ./data:/app/data
     command: ["python", "-m", "src.worker"]
     networks: [mercado_net]
@@ -78,6 +81,7 @@ services:
     ports:
       - "127.0.0.1:8601:8501"
     volumes:
+      - .:/app
       - ./data:/app/data
     command: ["streamlit", "run", "app.py", "--server.port", "8501", "--server.address", "0.0.0.0"]
     networks: [mercado_net]

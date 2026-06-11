@@ -10,3 +10,5 @@ flask
 sqlalchemy
 redis
 gunicorn
+llama-index-llms-openai
+llama-index-core
